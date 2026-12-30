@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Schedule</title>
+<!-- ホーム画面に追加したときのアイコンと名前 -->
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Schedule">
+<!-- 全画面で開く -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  html, body { margin:0; height:100%; background:#fff; font-family:-apple-system, sans-serif; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+  .wait { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:15px; color:#c27a94; }
+  .lock { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center; color:#555; }
+  .lock img { width:96px; height:96px; border-radius:22px; }
+  .lock input { font-size:18px; padding:10px 12px; width:240px; border:1.5px solid #e3c8d3; border-radius:12px; text-align:center; }
+  .lock button { font-size:16px; padding:10px 28px; border:0; border-radius:12px; background:#c27a94; color:#fff; }
+  .lock small { color:#999; line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="wait" id="wait">ひらいています…</div>
+<div class="lock" id="lock">
+  <img src="apple-touch-icon.png" alt="">
+  <div>合言葉を入れてください</div>
+  <input id="key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="合言葉">
+  <button onclick="saveKey()">ひらく</button>
+  <small>このiPhoneにだけ覚えさせます。<br>最初の1回だけ入れれば、次からは自動で開きます。</small>
+</div>
+<script>
+  // ↓ Apps Scriptのウェブアプリの URL（…/exec で終わるもの）
+  const APP_URL = 'https://script.google.com/macros/s/AKfycbzanYvm27Y8wOtMeVujIImtQE0yOBQhJNoS6jPbMFKFuNjfNUUayi0Lr_gBDfLS74b4SA/exec';
+
+  // 開けないときは、URLの最後に ?reset を付けて開くと、合言葉を入れ直せます
+  if (location.search.indexOf('reset') >= 0) localStorage.removeItem('appKey');
+  function open_() {
+    const k = localStorage.getItem('appKey');
+    if (!k) { document.getElementById('wait').style.display = 'none'; document.getElementById('lock').style.display = 'flex'; return; }
+    const f = document.createElement('iframe');
+    f.src = APP_URL + '?k=' + encodeURIComponent(k);
+    f.allow = 'clipboard-write';
+    document.body.appendChild(f);
+  }
+  function saveKey() {
+    const v = document.getElementById('key').value.trim();
+    if (!v) return;
+    localStorage.setItem('appKey', v);
+    document.getElementById('lock').style.display = 'none';
+    document.getElementById('wait').style.display = 'flex';
+    open_();
+  }
+  open_();
+</script>
+</body>
+</html>
